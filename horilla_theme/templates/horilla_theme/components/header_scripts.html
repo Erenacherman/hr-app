@@ -4,16 +4,19 @@
 <style>
     .oh-btn--secondary,
     .oh-btn--secondary:disabled {
-        background-color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
+        background-color: rgba(99, 102, 241, 0.22) !important;
+        border: 1px solid rgba(129, 140, 248, 0.42) !important;
+        color: #FFFFFF !important;
     }
     .oh-btn--secondary:hover,
     .oh-btn--secondary:focus,
     .oh-btn--secondary:focus-visible {
-        background-color: {{ theme_obj.primary_700|default:"#ce4732" }} !important;
+        background-color: rgba(99, 102, 241, 0.34) !important;
+        border-color: rgba(165, 180, 252, 0.56) !important;
     }
     .oh-btn--secondary-outline,
     .oh-btn--secondary-link {
-        color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
+        color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
     }
     .oh-btn--secondary-outline:hover,
     .oh-btn--secondary-outline:focus,
@@ -21,20 +24,20 @@
     .oh-btn--secondary-link:hover,
     .oh-btn--secondary-link:focus,
     .oh-btn--secondary-link:focus-visible {
-        color: {{ theme_obj.primary_700|default:"#ce4732" }} !important;
+        color: {{ theme_obj.primary_700|default:"#4338CA" }} !important;
     }
 
     .oh-titlebar__tag--custom {
-        background-color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
+        background-color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
     }
     .oh-titlebar__tag-close {
-        background-color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
+        background-color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
     }
     .oh-titlebar__tag-close:hover {
-        background-color: {{ theme_obj.primary_700|default:"#ce4732" }} !important;
+        background-color: {{ theme_obj.primary_700|default:"#4338CA" }} !important;
     }
     .oh-titlebar__tag.filter-field {
-        border-color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
+        border-color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
     }
 
     .oh-btn--add-another {
@@ -45,26 +48,26 @@
     .oh-btn--add-another:hover,
     .oh-btn--add-another:focus,
     .oh-btn--add-another:focus-visible {
-        border-color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
-        background-color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
+        border-color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
+        background-color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
     }
 
     .list-checked li:before {
-        color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
+        color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
     }
 
     .oh-btn--light {
-        color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
+        color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
     }
     .oh-btn--light:hover,
     .oh-btn--light:focus,
     .oh-btn--light:focus-visible {
-        color: {{ theme_obj.primary_700|default:"#ce4732" }} !important;
+        color: {{ theme_obj.primary_700|default:"#4338CA" }} !important;
     }
 
     .oh-modal__dialog--custom .oh-general__tab .oh-general__tab-link--active {
-        border-color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
-        background-color: {{ theme_obj.primary_600|default:"#E54F38" }} !important;
+        border-color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
+        background-color: {{ theme_obj.primary_600|default:"#4F46E5" }} !important;
     }
 
     .oh-tabs__content .heightContainer,
@@ -151,8 +154,8 @@
                     300: '{{ theme_obj.primary_300 | default:"#FCEDEB" }}',
                     400: '{{ theme_obj.primary_400 | default:"#FBE5E1" }}',
                     500: '{{ theme_obj.primary_500 | default:"#F7C8C1" }}',
-                    600: '{{ theme_obj.primary_600 | default:"#E54F38" }}',
-                    700: '{{ theme_obj.primary_700 | default:"#ce4732" }}',
+                    600: '{{ theme_obj.primary_600 | default:"#4F46E5" }}',
+                    700: '{{ theme_obj.primary_700 | default:"#4338CA" }}',
                     800: '{{ theme_obj.primary_800 | default:"#AC3B2A" }}',
                     900: '{{ theme_obj.primary_900 | default:"#672419" }}',
                 },
@@ -164,8 +167,8 @@
                     300: '{{ theme_obj.primary_300 | default:"#FCEDEB" }}',
                     400: '{{ theme_obj.primary_400 | default:"#FBE5E1" }}',
                     500: '{{ theme_obj.primary_500 | default:"#F7C8C1" }}',
-                    600: '{{ theme_obj.primary_600 | default:"#E54F38" }}',
-                    700: '{{ theme_obj.primary_700 | default:"#ce4732" }}',
+                    600: '{{ theme_obj.primary_600 | default:"#4F46E5" }}',
+                    700: '{{ theme_obj.primary_700 | default:"#4338CA" }}',
                     800: '{{ theme_obj.primary_800 | default:"#AC3B2A" }}',
                     900: '{{ theme_obj.primary_900 | default:"#672419" }}',
                 },
@@ -192,7 +195,7 @@
                     300: '{{ theme_obj.secondary_300 | default:"#cbd5e1" }}',
                     400: '{{ theme_obj.secondary_400 | default:"#FBE5E1" }}',
                     500: '{{ theme_obj.secondary_500 | default:"#F7C8C1" }}',
-                    600: '{{ theme_obj.secondary_600 | default:"#E54F38" }}',
+                    600: '{{ theme_obj.secondary_600 | default:"#4F46E5" }}',
                     700: '{{ theme_obj.secondary_700 | default:"#334155" }}',
                     800: '{{ theme_obj.secondary_800 | default:"#1e293b" }}',
                     900: '{{ theme_obj.secondary_900 | default:"#0f172a" }}',
@@ -281,6 +284,27 @@
 <script src="{% static 'build/js/clearFilter.js' %}"></script>
 <script defer src="{% static '/cdn/alpine/alpine.min.js' %}"></script>
 <script src="{% static 'cdn/chartJs/scripts/chart.js' %}"></script>
+<script>
+    (function () {
+        if (window.Chart) {
+            Chart.defaults.color = '#94A3B8';
+            Chart.defaults.borderColor = '#293548';
+            Chart.defaults.font.family = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            if (Chart.defaults.plugins && Chart.defaults.plugins.legend && Chart.defaults.plugins.legend.labels) {
+                Chart.defaults.plugins.legend.labels.color = '#CBD5E1';
+            }
+            if (Chart.defaults.plugins && Chart.defaults.plugins.tooltip) {
+                Chart.defaults.plugins.tooltip.backgroundColor = '#111827';
+                Chart.defaults.plugins.tooltip.titleColor = '#F8FAFC';
+                Chart.defaults.plugins.tooltip.bodyColor = '#CBD5E1';
+                Chart.defaults.plugins.tooltip.borderColor = '#334155';
+                Chart.defaults.plugins.tooltip.borderWidth = 1;
+                Chart.defaults.plugins.tooltip.padding = 10;
+                Chart.defaults.plugins.tooltip.cornerRadius = 8;
+            }
+        }
+    })();
+</script>
 
 {% block header_scripts %}
 {% endblock header_scripts %}

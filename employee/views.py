@@ -29,7 +29,7 @@ from django.contrib import messages
 from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import models, transaction
-from django.db.models import F, ProtectedError, Q
+from django.db.models import Count, F, ProtectedError, Q
 from django.db.models.query import QuerySet
 from django.forms import DateInput, HiddenInput, Select
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
@@ -3715,24 +3715,28 @@ def dashboard(request):
     This method is used to render individual dashboard for employee module
     """
     upcoming_birthdays = birthday()
-    employees = Employee.objects.all()
-    employees = filtersubordinates(request, employees, "employee.view_employee")
-    active_employees = employees.filter(is_active=True)
-    inactive_employees = employees.filter(is_active=False)
-    active_ratio = 0
-    inactive_ratio = 0
-    if employees.exists():
-        active_ratio = f"{(len(active_employees) / len(employees)) * 100:.1f}"
-        inactive_ratio = f"{(len(inactive_employees) / len(employees)) * 100:.1f}"
+    employees = filtersubordinates(
+        request, Employee.objects.all(), "employee.view_employee"
+    )
+    counts = employees.aggregate(
+        total=Count("id"),
+        active=Count("id", filter=Q(is_active=True)),
+        inactive=Count("id", filter=Q(is_active=False)),
+    )
+    total_count = counts["total"]
+    active_count = counts["active"]
+    inactive_count = counts["inactive"]
+    active_ratio = f"{(active_count / total_count) * 100:.1f}" if total_count else 0
+    inactive_ratio = f"{(inactive_count / total_count) * 100:.1f}" if total_count else 0
 
     return render(
         request,
         "employee/dashboard/dashboard_employee.html",
         {
             "birthdays": upcoming_birthdays,
-            "active_employees": len(active_employees),
-            "inactive_employees": len(inactive_employees),
-            "total_employees": len(employees),
+            "active_employees": active_count,
+            "inactive_employees": inactive_count,
+            "total_employees": total_count,
             "active_ratio": active_ratio,
             "inactive_ratio": inactive_ratio,
         },

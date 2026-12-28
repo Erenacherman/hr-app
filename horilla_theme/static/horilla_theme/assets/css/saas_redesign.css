@@ -1,0 +1,518 @@
+/* ==========================================================================
+   Horilla HR — macOS SEQUOIA / visionOS GLASS INDIGO DESIGN SYSTEM (v8)
+   True layered translucent frosted glass floating above a deep midnight
+   indigo canvas (#080B18) with subtle ambient lighting.
+   Frontend-only: preserves all backend logic, APIs, permissions & HTMX.
+   ========================================================================== */
+
+:root {
+  /* ── Core macOS Glass Tokens ─────────────────────────────────────────── */
+  --glass-bg-canvas: #080B18;
+  --glass-background: rgba(255, 255, 255, 0.055);
+  --glass-background-hover: rgba(255, 255, 255, 0.09);
+  --glass-background-active: rgba(99, 102, 241, 0.18);
+  --glass-panel-bg: rgba(15, 23, 42, 0.42);
+  --glass-popover-bg: rgba(15, 23, 42, 0.72);
+  --glass-input-bg: rgba(255, 255, 255, 0.045);
+  --glass-input-focus-bg: rgba(255, 255, 255, 0.08);
+
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-border-subtle: rgba(255, 255, 255, 0.08);
+  --glass-border-highlight: rgba(255, 255, 255, 0.22);
+  --glass-accent-border: rgba(129, 140, 248, 0.36);
+
+  --glass-blur: 22px;
+  --glass-saturation: 145%;
+  --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+  --glass-shadow-float: 0 12px 40px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+  --glass-radius: 16px;
+  --glass-radius-md: 12px;
+  --glass-radius-sm: 8px;
+
+  --glass-accent: #818CF8;
+  --glass-accent-light: #A5B4FC;
+  --glass-indigo: #6366F1;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #A1A9BC;
+  --text-muted: #7C859C;
+
+  /* Semantic Status (soft tinted translucent badges) */
+  --status-success: #4ADE80;
+  --status-success-bg: rgba(34, 197, 94, 0.14);
+  --status-warning: #FBBF24;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-danger: #F87171;
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  --status-info: #38BDF8;
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+
+  /* Registration banner / chat launcher tokens (loaded after head) */
+  --hz-action: rgba(99, 102, 241, 0.28);
+  --hz-action-hover: rgba(99, 102, 241, 0.42);
+  --hz-on-action: #F8FAFC;
+  --hz-surface: rgba(15, 23, 42, 0.72);
+  --hz-line: rgba(255, 255, 255, 0.14);
+  --hz-ink: #F8FAFC;
+  --hz-ink-2: #E2E8F0;
+
+  /* Layout metrics (floating macOS panel insets) */
+  --mac-gap: 12px;
+  --saas-sidebar-w: 256px;
+  --saas-sidebar-collapsed-w: 68px;
+  --saas-header-h: 58px;
+}
+
+/* Reusable Glass Surface Primitive */
+.glass-surface {
+  background: var(--glass-background);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-inner-highlight);
+  border-radius: var(--glass-radius);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-background: rgba(15, 23, 42, 0.90);
+    --glass-panel-bg: rgba(12, 18, 34, 0.94);
+    --glass-popover-bg: rgba(15, 23, 42, 0.96);
+  }
+}
+
+/* ── Global Deep Midnight-Indigo Canvas with Subtle Ambient Lighting ─────── */
+html,
+body {
+  color-scheme: dark;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  background-color: var(--glass-bg-canvas) !important;
+  color: var(--text-primary) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.dark {
+  background-color: var(--glass-bg-canvas) !important;
+  background-image:
+    radial-gradient(ellipse 50% 42% at 10% 6%, rgba(124, 58, 237, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 48% 40% at 52% 46%, rgba(99, 102, 241, 0.14) 0%, transparent 68%),
+    radial-gradient(ellipse 46% 38% at 92% 94%, rgba(59, 130, 246, 0.18) 0%, transparent 65%) !important;
+  background-attachment: fixed !important;
+}
+
+/* Clear legacy opaque containers so ambient lighting passes through glass */
+body.dark .oh-main-content,
+body.dark #ohMainContent,
+body.dark .md-dashboard,
+body.dark .oh-wrapper,
+body.dark .oh-tabs__contents,
+body.dark .oh-tabs__content {
+  background: transparent !important;
+}
+
+body.dark .bg-white,
+body.dark .bg-primary-50,
+body.dark .bg-primary-100,
+body.dark .bg-primary-200,
+body.dark .bg-secondary-50,
+body.dark .oh-card-dashboard,
+body.dark .oh-activity-sidebar,
+body.dark .oh-profile-section__card {
+  background: var(--glass-background) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  border-color: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-inner-highlight) !important;
+}
+
+.tabular-nums,
+.oh-kpi-value,
+.md-kpi-card__value,
+table td {
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, h4,
+.oh-main__titlebar-title {
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.30); }
+
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--glass-accent);
+  outline-offset: 2px;
+}
+
+/* ── Main Content Layout (aligned with floating sidebar & header) ────────── */
+#ohMainContent {
+  padding: 1rem 1.25rem 2.25rem;
+  padding-top: calc(var(--saas-header-h) + var(--mac-gap) + 1rem) !important;
+  min-height: 100vh;
+}
+
+/* ── Floating macOS Glass Header ─────────────────────────────────────────── */
+.oh-main-header {
+  top: var(--mac-gap) !important;
+  right: var(--mac-gap) !important;
+  height: var(--saas-header-h);
+  border-radius: var(--glass-radius);
+  background: var(--glass-panel-bg) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow-float) !important;
+  padding: 0 1rem !important;
+}
+
+.oh-header-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass-background) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--glass-border-subtle) !important;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+  position: relative;
+}
+.oh-header-icon-btn:hover {
+  background: var(--glass-background-hover) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--glass-border-highlight) !important;
+}
+
+#attendance-activity-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  margin-left: 0.5rem;
+}
+#attendance-activity-container > * { flex-shrink: 0; }
+#breadcrumbs-container {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 0.75rem;
+}
+.breadcrumb li { font-size: 0.8125rem; color: var(--text-secondary); }
+.breadcrumb li a { color: var(--text-secondary); font-weight: 500; }
+.breadcrumb li a:hover, .breadcrumb li.oh-breadcrumb-current { color: var(--glass-accent-light) !important; }
+
+/* ── HTMX Progress Bar ───────────────────────────────────────────────────── */
+#saasProgressBar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px; width: 0;
+  background: linear-gradient(90deg, #818CF8, #A5B4FC);
+  z-index: 99999;
+  opacity: 0;
+  pointer-events: none;
+  transition: width 0.25s ease, opacity 0.2s ease;
+}
+#saasProgressBar.is-loading { opacity: 1; width: 72%; }
+#saasProgressBar.is-done { opacity: 0; width: 100%; }
+
+/* ── Translucent macOS Glass Buttons (No Solid Purple Blobs) ─────────────── */
+.btn,
+.oh-btn,
+.oh-btn--primary,
+.oh-btn--secondary,
+.oh-btn--danger,
+.oh-btn--success,
+.oh-btn--light-bkg,
+.oh-btn--secondary-outline,
+.md-btn-back,
+.md-btn-customize,
+.md-preset,
+.md-date-btn,
+.rg-btn {
+  border-radius: 10px !important;
+  font-weight: 500 !important;
+  font-size: 0.8125rem !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+/* Primary: subtle indigo-tinted glass */
+.oh-btn--secondary,
+.btn-primary,
+.oh-btn--primary,
+.rg-btn--primary,
+.dark .md-preset.active,
+.dark .md-date-btn.active {
+  background: rgba(99, 102, 241, 0.22) !important;
+  border: 1px solid rgba(129, 140, 248, 0.42) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 16px rgba(0, 0, 0, 0.18) !important;
+}
+.oh-btn--secondary:hover,
+.btn-primary:hover,
+.oh-btn--primary:hover,
+.rg-btn--primary:hover {
+  background: rgba(99, 102, 241, 0.34) !important;
+  border-color: rgba(165, 180, 252, 0.56) !important;
+}
+
+/* Secondary / Outlined: clear translucent glass */
+.oh-btn--light-bkg,
+.btn-secondary,
+.oh-btn--secondary-outline,
+.oh-btn--outline,
+.dark .md-btn-back,
+.dark .md-btn-customize {
+  background: var(--glass-background) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--glass-inner-highlight) !important;
+}
+.oh-btn--light-bkg:hover,
+.btn-secondary:hover,
+.oh-btn--secondary-outline:hover,
+.oh-btn--outline:hover,
+.dark .md-btn-back:hover,
+.dark .md-btn-customize:hover {
+  background: var(--glass-background-hover) !important;
+  border-color: var(--glass-border-highlight) !important;
+  color: #FFFFFF !important;
+}
+
+/* Danger / Success: soft translucent tinted glass */
+.oh-btn--danger, .btn-danger {
+  background: rgba(239, 68, 68, 0.20) !important;
+  border: 1px solid rgba(248, 113, 113, 0.38) !important;
+  color: #FECACA !important;
+}
+.oh-btn--danger:hover, .btn-danger:hover {
+  background: rgba(239, 68, 68, 0.32) !important;
+}
+.oh-btn--success, .btn-success {
+  background: rgba(34, 197, 94, 0.18) !important;
+  border: 1px solid rgba(74, 222, 128, 0.36) !important;
+  color: #BBF7D0 !important;
+}
+.oh-btn--success:hover, .btn-success:hover {
+  background: rgba(34, 197, 94, 0.28) !important;
+}
+
+/* Profile avatar, registration bar, chat FAB — unified glass indigo */
+.oh-navbar__user-photo,
+.oh-navbar__user-initials,
+.oh-profile-avatar {
+  background: rgba(99, 102, 241, 0.28) !important;
+  border: 1px solid rgba(165, 180, 252, 0.38) !important;
+  color: #F8FAFC !important;
+}
+#rg-chat-open.rg-chat-fab {
+  background: rgba(99, 102, 241, 0.26) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  border: 1px solid rgba(165, 180, 252, 0.42) !important;
+  box-shadow: var(--glass-shadow-float) !important;
+  color: #F8FAFC !important;
+}
+#rg-remind.rg-remind {
+  background: var(--glass-popover-bg) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow-float) !important;
+  border-radius: var(--glass-radius) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ── Uniform Translucent Glass Cards & Analytics Panels ──────────────────── */
+.shadow-card,
+.oh-card,
+.oh-dashboard__card,
+.dark .md-kpi-card,
+.dark .md-chart-card,
+.dark .md-side-card,
+.dark .md-card,
+.dark .hcl-banner {
+  background: var(--glass-background) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--glass-radius) !important;
+  box-shadow: var(--glass-shadow), var(--glass-inner-highlight) !important;
+  color: var(--text-primary) !important;
+}
+.dark .md-kpi-card:hover {
+  background: var(--glass-background-hover) !important;
+  border-color: var(--glass-border-highlight) !important;
+  transform: translateY(-1px);
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.dark .md-chart-card::before,
+.dark .md-kpi-card__blob,
+.dark .md-kpi-card::after {
+  display: none !important;
+}
+
+.dark .md-date-presets,
+.dark .md-preset-group {
+  background: var(--glass-background) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 12px !important;
+  padding: 3px !important;
+}
+
+/* ── Transparent Dark Glass Inputs, Selects & Select2 ────────────────────── */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="url"],
+input[type="tel"],
+select,
+textarea,
+.oh-input,
+.oh-select {
+  background: var(--glass-input-bg) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 10px !important;
+}
+input::placeholder, textarea::placeholder { color: var(--text-muted) !important; }
+input:focus, select:focus, textarea:focus, .oh-input:focus, .oh-select:focus {
+  background: var(--glass-input-focus-bg) !important;
+  border-color: var(--glass-accent-border) !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22) !important;
+  outline: none !important;
+}
+option { background-color: #0F172A; color: var(--text-primary); }
+
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+  background: var(--glass-input-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 10px !important;
+  color: var(--text-primary) !important;
+}
+.select2-dropdown {
+  background: var(--glass-popover-bg) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  border: 1px solid var(--glass-border-highlight) !important;
+  box-shadow: var(--glass-shadow-float) !important;
+  border-radius: var(--glass-radius-md) !important;
+}
+
+/* ── Glass Tables ────────────────────────────────────────────────────────── */
+.oh-sticky-table {
+  background: var(--glass-background) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--glass-radius) !important;
+  box-shadow: var(--glass-shadow), var(--glass-inner-highlight) !important;
+}
+table thead th,
+.oh-sticky-table__thead .oh-sticky-table__th,
+.oh-sticky-table__th {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--text-secondary) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+table tbody td,
+.oh-sticky-table__td {
+  background: transparent !important;
+  border-bottom: 1px solid var(--glass-border-subtle) !important;
+  color: var(--text-primary);
+}
+table tbody tr:hover td,
+.oh-sticky-table__tbody .oh-sticky-table__tr:hover .oh-sticky-table__td {
+  background: var(--glass-background-hover) !important;
+}
+.stickyleft, .stickyleft-second, .stickyright {
+  background-color: rgba(12, 18, 34, 0.78) !important;
+}
+
+/* ── Floating Glass Modals, Drawers, Dropdowns & Notifications ───────────── */
+.oh-modal {
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  background-color: rgba(4, 6, 16, 0.48);
+}
+.oh-modal__dialog,
+.dropdown-content,
+.oh-dropdown__menu,
+.sidebarModal,
+.oh-alert {
+  background: var(--glass-popover-bg) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  border: 1px solid var(--glass-border-highlight) !important;
+  border-radius: var(--glass-radius) !important;
+  box-shadow: var(--glass-shadow-float) !important;
+  color: var(--text-primary) !important;
+}
+.oh-modal__dialog-header { border-bottom: 1px solid var(--glass-border-subtle) !important; }
+.dropdown-content a:hover,
+.oh-dropdown__item:hover,
+.oh-dropdown__link:hover {
+  background: var(--glass-background-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ── Translucent Status Badges, Tabs & Pagination ────────────────────────── */
+.badge-success, .oh-badge--success {
+  background: var(--status-success-bg) !important; color: var(--status-success) !important;
+  border: 1px solid rgba(74, 222, 128, 0.28);
+}
+.badge-warning, .oh-badge--warning {
+  background: var(--status-warning-bg) !important; color: var(--status-warning) !important;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+}
+.badge-danger, .oh-badge--danger {
+  background: var(--status-danger-bg) !important; color: var(--status-danger) !important;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+}
+.badge-info, .oh-badge--info {
+  background: var(--status-info-bg) !important; color: var(--status-info) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+.oh-tabs__tab--active {
+  background: var(--glass-background-active) !important;
+  border: 1px solid var(--glass-accent-border) !important;
+  color: var(--text-primary) !important;
+}
+.oh-pagination__btn {
+  background: var(--glass-background) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-secondary) !important;
+}
+.oh-pagination__btn:hover {
+  background: var(--glass-background-hover) !important;
+  border-color: var(--glass-border-highlight) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ── Reduced Motion ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .oh-btn, .md-kpi-card, .oh-header-icon-btn, #saasProgressBar {
+    transition: none !important;
+    transform: none !important;
+  }
+}

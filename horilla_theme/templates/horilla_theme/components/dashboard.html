@@ -2,8 +2,7 @@
 {% load static i18n tz basefilters horillafilters employee_filter accessibility_filters %}
 
 {% now "Y-m-d" as current_date %}
-
-<!-- Stats Cards -->
+{% now "l, F j, Y" as display_date %}
 
 <style>
     #pending .heightContainer {
@@ -16,130 +15,143 @@
         max-height: 300px;
     }
     .oh-empty {
-        height: 300px;
+        height: 280px;
     }
 </style>
 
-<div class="grid grid-cols-1 xl:grid-cols-4 md:grid-cols-2 gap-4 mb-4">
-    {% if perms.employee.view_employee %}
-        {% if "recruitment"|app_installed %}
-            <div class="bg-white p-6 rounded-md shadow-card group relative">
-                <div class="flex items-center gap-4">
-                    <div class="bg-[#1cba5121] p-3 rounded-md">
-                        <img
-                            src="/static/horilla_theme/assets/img/icons/add-user.svg"
-                            width="20"
-                        >
-                    </div>
-                    <a
-                        href="{% url 'candidate-view' %}?joining_date={{current_date}}"
-                        style="text-decoration: none"
-                    >
-                        <div>
-                            <p class="text-sm">{% trans "Todays's New Joiners" %}</p>
-                            <div class="flex items-center gap-2">
-                                <p
-                                    class="text-xl font-bold text-secondary-900"
-                                    hx-get="{% url 'joining-today-count' %}"
-                                    hx-trigger="load"
-                                >
-                                    0
-                                </p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
+<!-- Welcome & Quick Actions Bar -->
+<div class="oh-welcome-bar">
+    <div>
+        <h1 class="text-lg font-semibold tracking-tight mb-0.5">
+            {% trans "Welcome back" %},
+            {{ request.user.employee_get.employee_first_name|default:request.user.first_name|default:request.user.username }}
+        </h1>
+        <p class="text-xs text-[#64748b]">{{ display_date }} &middot; {% trans "Here's what's happening across your workspace today." %}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        {% if perms.employee.view_employee %}
+            <a href="{% url 'employee-view' %}" class="oh-quick-action-btn oh-quick-action-btn--primary">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                </svg>
+                <span>{% trans "Employees" %}</span>
+            </a>
         {% endif %}
         {% if "leave"|app_installed %}
-            <div class="bg-white p-6 rounded-md shadow-card group relative">
-                <div class="flex items-center gap-4">
-                    <div class="bg-[#b71db01f] p-3 rounded-md">
-                        <img
-                            src="/static/horilla_theme/assets/img/icons/absent.svg"
-                            width="20"
-                        >
-                    </div>
-                    <a
-                        href="{% url 'request-view' %}?from_date={{current_date}}&to_date={{current_date}}"
-                        style="text-decoration: none"
-                    >
-                        <div>
-                            <p class="text-sm">{% trans "Leave on today" %}</p>
-                            <div class="flex items-center gap-2">
-                                <p
-                                    class="text-xl font-bold text-secondary-900"
-                                    hx-get="{% url 'leave-today-count' %}"
-                                    hx-trigger="load"
-                                >
-                                    0
-                                </p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
+            <a href="{% url 'request-view' %}" class="oh-quick-action-btn">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>{% trans "Leave Requests" %}</span>
+            </a>
         {% endif %}
-        {% if "recruitment"|app_installed %}
-            <div class="bg-white p-6 rounded-md shadow-card group relative">
-                <div class="flex items-center gap-4">
-                    <div class="bg-[#ea7f2f2e] p-3 rounded-md">
-                        <img
-                            src="/static/horilla_theme/assets/img/icons/joining.svg"
-                            width="20"
-                        >
-                    </div>
-                    <a
-                        href="{% url 'candidate-view' %}?scheduled_from={{first_day_of_week}}&scheduled_till={{last_day_of_week}}"
-                        style="text-decoration: none"
-                    >
-                        <div>
-                            <p class="text-sm">{% trans "Joining this week" %}</p>
-                            <div class="flex items-center gap-2">
-                                <p
-                                    class="text-xl font-bold text-secondary-900"
-                                    hx-get="{% url 'joining-week-count' %}"
-                                    hx-trigger="load"
-                                >
-                                    0
-                                </p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
+        {% if "attendance"|app_installed %}
+            <a href="{% url 'attendance-view' %}" class="oh-quick-action-btn">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>{% trans "Attendance" %}</span>
+            </a>
         {% endif %}
-        <div class="bg-white p-6 rounded-md shadow-card group relative">
-            <div class="flex items-center gap-4">
-                <div class="bg-[#d821491c] p-3 rounded-md">
-                    <img
-                        src="/static/horilla_theme/assets/img/icons/strenth.svg"
-                        width="20"
-                    >
-                </div>
-                <a href="{% url 'employee-view' %}" style="text-decoration: none">
-                    <div>
-                        <p class="text-sm">{% trans "Total Strength" %}</p>
-                        <div class="flex items-center gap-2">
-                            <p class="text-xl font-bold text-secondary-900">
-                                {{ total_employees|default:0 }}
-                            </p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        </div>
-    {% endif %}
+    </div>
 </div>
 
-<div class="flex flex-col md:flex-row-reverse gap-4">
-    <div class="w-full md:w-3/12 h-[calc(100vh_-_250px)] overflow-auto">
-        <div class="xl:col-span-3 md:col-span-12 col-span-12 bg-white p-6 rounded-md shadow-card group mb-3">
+<!-- KPI Metric Cards -->
+{% if perms.employee.view_employee %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+        <a href="{% url 'employee-view' %}" class="oh-kpi-card">
+            <div class="min-w-0">
+                <p class="oh-kpi-label">{% trans "Total Strength" %}</p>
+                <p class="oh-kpi-value">{{ total_employees|default:0 }}</p>
+            </div>
+            <div class="oh-kpi-icon" style="background: rgba(99, 102, 241, 0.16); color: #818CF8;">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </div>
+        </a>
+
+        {% if "recruitment"|app_installed %}
+            <a href="{% url 'candidate-view' %}?joining_date={{current_date}}" class="oh-kpi-card">
+                <div class="min-w-0">
+                    <p class="oh-kpi-label">{% trans "Today's New Joiners" %}</p>
+                    <p
+                        class="oh-kpi-value"
+                        hx-get="{% url 'joining-today-count' %}"
+                        hx-trigger="load"
+                    >0</p>
+                </div>
+                <div class="oh-kpi-icon" style="background: #052E24; color: #22C55E;">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                </div>
+            </a>
+        {% endif %}
+
+        {% if "leave"|app_installed %}
+            <a href="{% url 'request-view' %}?from_date={{current_date}}&to_date={{current_date}}" class="oh-kpi-card">
+                <div class="min-w-0">
+                    <p class="oh-kpi-label">{% trans "On Leave Today" %}</p>
+                    <p
+                        class="oh-kpi-value"
+                        hx-get="{% url 'leave-today-count' %}"
+                        hx-trigger="load"
+                    >0</p>
+                </div>
+                <div class="oh-kpi-icon" style="background: #422006; color: #F59E0B;">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                        <line x1="9" y1="15" x2="15" y2="15"></line>
+                    </svg>
+                </div>
+            </a>
+        {% endif %}
+
+        {% if "recruitment"|app_installed %}
+            <a href="{% url 'candidate-view' %}?scheduled_from={{first_day_of_week}}&scheduled_till={{last_day_of_week}}" class="oh-kpi-card">
+                <div class="min-w-0">
+                    <p class="oh-kpi-label">{% trans "Joining This Week" %}</p>
+                    <p
+                        class="oh-kpi-value"
+                        hx-get="{% url 'joining-week-count' %}"
+                        hx-trigger="load"
+                    >0</p>
+                </div>
+                <div class="oh-kpi-icon" style="background: #082F49; color: #38BDF8;">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z" />
+                    </svg>
+                </div>
+            </a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<!-- Dashboard Main Grid -->
+<div class="flex flex-col lg:flex-row-reverse gap-4">
+    <!-- Right Rail: Announcements & On Leave -->
+    <div class="w-full lg:w-3/12 space-y-4">
+        <div class="p-5 rounded-xl shadow-card">
             <div class="flex justify-between items-center mb-3">
-                <h3 class="text-md font-semibold">{% trans "Announcements" %}</h3>
+                <h3 class="text-sm font-semibold">{% trans "Announcements" %}</h3>
                 {% if perms.base.add_announcement %}
                     <button
-                        class="w-4 h-4"
+                        type="button"
+                        class="w-7 h-7 rounded-md inline-flex items-center justify-center text-[#94A3B8] hover:bg-[#263449] hover:text-[#F8FAFC] transition"
                         id="addAnnouncement"
                         hx-get="{% url 'create-announcement' %}"
                         hx-target="#objectCreateModalTarget"
@@ -147,11 +159,12 @@
                         data-toggle="oh-modal-toggle"
                         data-target="#objectCreateModal"
                         title="{% trans 'Create Announcement' %}"
+                        aria-label="{% trans 'Create Announcement' %}"
                     >
-                        <img
-                            src="/static/horilla_theme/assets/img/icons/more.svg"
-                            alt=""
-                        >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
                     </button>
                 {% endif %}
             </div>
@@ -165,9 +178,9 @@
 
         {% if "leave"|app_installed %}
             {% if perms.leave.view_leaverequest or request.user|is_reportingmanager %}
-                <div class="xl:col-span-6 md:col-span-12 col-span-12 bg-white rounded-md shadow-card group">
-                    <div class="flex justify-between items-center mb-2 p-6 pb-0">
-                        <h3 class="text-md font-semibold">{% trans "On Leave" %}</h3>
+                <div class="rounded-xl shadow-card overflow-hidden">
+                    <div class="flex justify-between items-center px-5 pt-5 pb-2">
+                        <h3 class="text-sm font-semibold">{% trans "On Leave" %}</h3>
                     </div>
                     <div
                         class="flex-col items-center justify-center"
@@ -180,7 +193,8 @@
         {% endif %}
     </div>
 
-    <div class="w-full md:w-9/12 grid grid-cols-12 gap-4 mb-4 h-[calc(100vh_-_250px)] overflow-auto" id="tileContainer">
+    <!-- Main Analytics Tiles -->
+    <div class="w-full lg:w-9/12 grid grid-cols-12 gap-4 content-start" id="tileContainer">
         {% include "horilla_theme/components/dashboard_tiles.html" %}
     </div>
 
@@ -205,7 +219,7 @@
     <div class="oh-modal" id="activityViewModal" role="dialog" aria-hidden="true" style="z-index: 1100">
         <div class="oh-modal__dialog" style="max-width: 900px">
             <div class="oh-modal__dialog-header">
-                <h3 class="oh-main__titlebar-title fw-bold">{% trans " Activities" %}</h3>
+                <h3 class="oh-main__titlebar-title fw-bold">{% trans "Activities" %}</h3>
                 <button
                     class="oh-modal__close--custom"
                     aria-label="{% trans 'Close' %}"
@@ -268,17 +282,17 @@
 
 <script>
     $("#rejectModal").on("htmx:afterSwap", function (event) {
-    	const targetEl = event.originalEvent.detail.target;
-    	const $rejectForm = $(this).find(".rejectForm");
-    	const $rejectTarget = $(this).find("#rejectTarget");
+        const targetEl = event.originalEvent.detail.target;
+        const $rejectForm = $(this).find(".rejectForm");
+        const $rejectTarget = $(this).find("#rejectTarget");
 
-    	if (targetEl.id === "rejectTarget") {
-    		$rejectForm.find("#rejectForm").html("");
-    		$rejectForm.hide()
-    	} else if (targetEl.id === "rejectForm") {
-    		$rejectForm.show()
-    		$rejectTarget.html("");
-    	}
+        if (targetEl.id === "rejectTarget") {
+            $rejectForm.find("#rejectForm").html("");
+            $rejectForm.hide()
+        } else if (targetEl.id === "rejectForm") {
+            $rejectForm.show()
+            $rejectTarget.html("");
+        }
     });
 </script>
 
@@ -290,12 +304,10 @@
 {% endif %}
 
 {% if "pms"|app_installed %}
-    <!-- PMS chart -->
     <script src="{% static 'src/dashboard/pmsChart.js' %}"></script>
 {% endif %}
 
 {% if "onboarding"|app_installed %}
-    <!-- onboarding dashboard -->
     <script src="{% static 'dashboard/onboardChart.js' %}"></script>
 {% endif %}
 

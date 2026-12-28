@@ -4,36 +4,33 @@
 {% show_section as show_section %}
 {% get_company as theme_obj %}
 
-<style>
-    /* Dark mode: the header action-icon chips use .bg-primary-100, which the
-       global dark theme paints #1a1a1a -- darker than the #242424 header, so the
-       buttons read as recessed holes. Keep the theme tint they have in light mode
-       (pale primary fill + primary glyph), darkened: a raised, theme-tinted
-       surface with a light-primary glyph, and the accent hover below. */
-    body.dark .oh-main-header .bg-primary-100 {
-        background-color: color-mix(in srgb, {{ theme_obj.primary_600|default:'#e54f38' }} 22%, #2a2a2a) !important;
-    }
-    body.dark .oh-main-header .bg-primary-100 i {
-        color: color-mix(in srgb, {{ theme_obj.primary_600|default:'#e54f38' }} 55%, #ffffff);
-    }
-    body.dark .oh-main-header .bg-primary-100:hover {
-        background-color: {{ theme_obj.primary_600|default:'#e54f38' }} !important;
-    }
-    body.dark .oh-main-header .bg-primary-100:hover i {
-        color: #ffffff;
-    }
-</style>
+<div id="mainHeader" class="oh-main-header flex justify-between items-center fixed z-40">
+    <div class="flex items-center gap-3 min-w-0">
+        <!-- Mobile sidebar drawer toggle -->
+        <button
+            type="button"
+            id="mobileSidebarToggle"
+            class="oh-header-icon-btn lg:hidden flex-shrink-0"
+            aria-label="{% trans 'Toggle navigation menu' %}"
+            onclick="if (window.toggleMobileSidebar) window.toggleMobileSidebar();"
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
 
-<div id="mainHeader" class="oh-main-header flex justify-between items-center bg-white py-3 px-5 border-b border-b-dark-50 fixed z-40">
-    <div id="breadcrumbs-container">
-        {% if breadcrumbs %}
-            {% include "base/navbar_components/breadcrumbs_view.html" %}
-        {% endif %}
+        <div id="breadcrumbs-container" class="min-w-0 truncate">
+            {% if breadcrumbs %}
+                {% include "base/navbar_components/breadcrumbs_view.html" %}
+            {% endif %}
+        </div>
     </div>
 
-    <div class="flex items-center gap-8">
+    <div class="flex items-center gap-3 sm:gap-4 flex-shrink-0">
         <!-- Action Icons -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
             {% if "attendance"|app_installed %}
                 <div id="attendance-activity-container">
                     {% include "attendance/components/in_out_component.html" %}
@@ -41,69 +38,71 @@
             {% endif %}
             <button
                 id="themeToggleButton"
-                class="md:block p-2 group text-primary-600 w-12 h-12 bg-primary-100 hover:bg-primary-600 rounded-full transition duration-300 flex items-center justify-center"
+                type="button"
+                class="oh-header-icon-btn"
+                title="{% trans 'Toggle theme' %}"
+                aria-label="{% trans 'Toggle theme' %}"
             >
-                <a href="#" aria-label="{% trans 'Toggle theme' %}" onclick="return false">
-                    {% if request.session.theme == "dark" %}
-                        <i class="fa-solid fa-lightbulb transition duration-300 group-hover:text-white"></i>
-                    {% else %}
-                        <i class="fa-solid fa-moon transition duration-300 group-hover:text-white"></i>
-                    {% endif %}
-                </a>
+                {% if request.session.theme == "dark" %}
+                    <i class="fa-solid fa-lightbulb text-sm"></i>
+                {% else %}
+                    <i class="fa-solid fa-moon text-sm"></i>
+                {% endif %}
             </button>
             {% if show_section %}
-                <button class="md:block p-2 group text-primary-600 w-12 h-12 bg-primary-100 hover:bg-primary-600 rounded-full transition duration-300 flex items-center justify-center">
-                    <a
-                        href="{% url 'system-preferences-view' %}"
-                        hx-get="{% url 'system-preferences-view' %}"
-                        hx-headers='{"HX-Sidebar-Nav": "true"}'
-                        hx-target="#ohMainContent"
-                        hx-select="#ohMainContent > *"
-                        hx-swap="innerHTML show:window:top"
-                        hx-push-url="true"
-                    >
-                        <i class="fas fa-cog transition duration-300 group-hover:text-white"></i>
-                    </a>
-                </button>
+                <a
+                    href="{% url 'system-preferences-view' %}"
+                    hx-get="{% url 'system-preferences-view' %}"
+                    hx-headers='{"HX-Sidebar-Nav": "true"}'
+                    hx-target="#ohMainContent"
+                    hx-select="#ohMainContent > *"
+                    hx-swap="innerHTML show:window:top"
+                    hx-push-url="true"
+                    class="oh-header-icon-btn hidden sm:inline-flex"
+                    title="{% trans 'Settings' %}"
+                    aria-label="{% trans 'Settings' %}"
+                >
+                    <i class="fas fa-cog text-sm"></i>
+                </a>
             {% endif %}
             {% if tour_launcher_enabled %}
-            <div class="relative dropdown-wrapper">
-                <button
-                    id="tourLauncherBtn"
-                    type="button"
-                    title="{% trans 'Take a tour' %}"
-                    onclick="if(window.horillaTour){window.horillaTour.toggle();}"
-                    class="hidden md:block p-2 group text-primary-600 w-12 h-12 bg-primary-100 hover:bg-primary-600 rounded-full transition duration-300 relative"
-                >
-                    <i class="fas fa-circle-question transition duration-300 group-hover:text-white"></i>
-                    {% if tour_has_pending %}
-                    <span class="absolute bg-[#16a34a] w-3 h-3 rounded-full border-2 border-white [right:-2px] [top:-2px]"></span>
-                    {% endif %}
-                </button>
-            </div>
+                <div class="relative dropdown-wrapper">
+                    <button
+                        id="tourLauncherBtn"
+                        type="button"
+                        title="{% trans 'Take a tour' %}"
+                        aria-label="{% trans 'Take a tour' %}"
+                        onclick="if(window.horillaTour){window.horillaTour.toggle();}"
+                        class="oh-header-icon-btn hidden md:inline-flex"
+                    >
+                        <i class="fas fa-circle-question text-sm"></i>
+                        {% if tour_has_pending %}
+                            <span class="absolute bg-[#16a34a] w-2.5 h-2.5 rounded-full border-2 border-white right-1 top-1"></span>
+                        {% endif %}
+                    </button>
+                </div>
             {% endif %}
             <div class="relative dropdown-wrapper">
                 <button
-                    class="hidden md:block p-2 group text-primary-600 w-12 h-12 bg-primary-100 hover:bg-primary-600 rounded-full transition duration-300 relative"
+                    type="button"
+                    class="oh-header-icon-btn"
+                    title="{% trans 'Notifications' %}"
+                    aria-label="{% trans 'Notifications' %}"
                     hx-get="{% url 'notifications' %}"
                     hx-target="#notificationContainer"
                     hx-trigger="load"
                 >
-                    <i class="fas fa-bell transition duration-300 group-hover:text-white"></i>
+                    <i class="fas fa-bell text-sm"></i>
                     {% notifications_unread as unread_count %}
                     <span
                         id="notifyBadgeCircle"
-                        class="absolute w-7 h-7 rounded-full text-xs text-[white] font-semibold flex items-center justify-center border-2 border-white p-1 [right:-10px] [top:-7px]{% if not unread_count %} hidden{% endif %}"
-                        style="background-color: {{ theme_obj.primary_600|default:'#d7391d' }}"
+                        class="absolute min-w-[18px] h-[18px] px-1 rounded-full text-[10px] text-white font-semibold flex items-center justify-center border-2 border-white -right-1 -top-1{% if not unread_count %} hidden{% endif %}"
+                        style="background-color: {{ theme_obj.primary_600|default:'#4F46E5' }}"
                     >
                         {% live_notify_badge %}
                     </span>
                 </button>
                 <script>
-                    // Hide the notification badge circle whenever the unread count is 0.
-                    // The count element (.live_notify_badge) is rewritten in place by the
-                    // notifications live-update JS, so we observe it and toggle the circle
-                    // reactively — no page reload needed when the count changes.
                     (function () {
                         function syncNotifyBadge() {
                             var circle = document.getElementById("notifyBadgeCircle");
@@ -136,23 +135,35 @@
             </div>
 
             {% if show_language_switcher %}
-                <div class="relative dropdown-wrapper">
-                    <button class="hidden md:block p-2 group text-primary-600 w-12 h-12 bg-primary-100 hover:bg-primary-600 rounded-full transition duration-300">
-                        <i class="fas fa-globe transition duration-300 group-hover:text-white"></i>
+                <div class="relative dropdown-wrapper hidden md:block">
+                    <button
+                        type="button"
+                        class="oh-header-icon-btn"
+                        title="{% trans 'Language' %}"
+                        aria-label="{% trans 'Language' %}"
+                    >
+                        <i class="fas fa-globe text-sm"></i>
                     </button>
                     {% include "base/navbar_components/language_settings.html" %}
                 </div>
             {% endif %}
 
             {% if show_company_switcher %}
-                <div class="relative dropdown-wrapper">
-                    <button class="hidden md:block p-2 group text-primary-600 w-12 h-12 bg-primary-100 hover:bg-primary-600 rounded-full transition duration-300">
-                        <i class="fa-solid fa-building transition duration-300 group-hover:text-white"></i>
+                <div class="relative dropdown-wrapper hidden md:block">
+                    <button
+                        type="button"
+                        class="oh-header-icon-btn"
+                        title="{% trans 'Company' %}"
+                        aria-label="{% trans 'Switch company' %}"
+                    >
+                        <i class="fa-solid fa-building text-sm"></i>
                     </button>
                     {% include "base/navbar_components/company_selection.html" %}
                 </div>
             {% endif %}
         </div>
+
+        <div class="h-6 w-px bg-[#e2e8f0] dark:bg-[#334155] hidden sm:block" aria-hidden="true"></div>
 
         <div class="relative dropdown-wrapper">
             {% include "base/navbar_components/profile_section.html" %}
@@ -162,21 +173,21 @@
 
 <!-- All Notification -->
 <div class="sidebarModal overflow-hidden overflow-y-auto" id="sidebarModal3">
-    <!-- <button class="closebtn closeSidemenu absolute top-3 right-3" data-sidebar="sidebarModal3"><i
-      class="fa-solid fa-xmark"></i></button> -->
-
     <div class="flex justify-between items-center mb-4">
-        <h3 class="font-semibold flex items-center gap-2">
+        <h3 class="font-semibold flex items-center gap-2 text-sm">
             <button
-                class="closebtn closeSidemenu cursor-pointer text-xs group text-primary-600 w-6 h-6 bg-primary-100 hover:bg-primary-600 hover:text-white rounded-full transition duration-300 flex items-center justify-center"
+                type="button"
+                class="closebtn closeSidemenu cursor-pointer text-xs group text-primary-600 w-6 h-6 bg-primary-100 hover:bg-primary-600 hover:text-white rounded-full transition duration-200 flex items-center justify-center"
                 data-sidebar="sidebarModal3"
+                aria-label="{% trans 'Close notifications' %}"
             >
                 <i class="fa-solid fa-angle-right"></i>
             </button>
             {% trans "All Notifications" %}
         </h3>
         <button
-            class="text-primary-600 text-xs flex justify-center font-semibold hover:text-[#ac3b2a] transition duration-300"
+            type="button"
+            class="text-primary-600 text-xs flex justify-center font-semibold hover:opacity-80 transition duration-200"
             hx-post="{% url 'delete-all-notifications' %}"
             hx-target="#sidebarModalBody"
         >
@@ -184,5 +195,4 @@
         </button>
     </div>
     <div class="" id="sidebarModalBody"></div>
-    <!--sidecont-->
 </div>

@@ -1564,14 +1564,34 @@ def employee_workinfo_complete(request):
         queryset=EmployeeWorkInformation.objects.filter(
             employee_id__employee_first_name__icontains=search,
             employee_id__is_active=True,
+        ).select_related(
+            "employee_id",
+            "job_position_id",
+            "department_id",
+            "work_type_id",
+            "employee_type_id",
+            "job_role_id",
+            "reporting_manager_id",
+            "company_id",
+            "shift_id",
         ),
         perm="employee.view_employeeworkinformation",
     )
+    fk_attnames = {
+        "job_position_id": "job_position_id_id",
+        "department_id": "department_id_id",
+        "work_type_id": "work_type_id_id",
+        "employee_type_id": "employee_type_id_id",
+        "job_role_id": "job_role_id_id",
+        "reporting_manager_id": "reporting_manager_id_id",
+        "company_id": "company_id_id",
+        "shift_id": "shift_id_id",
+    }
     for employee in employees_workinfos:
         completed_field_count = sum(
             1
             for field_name in fields_to_focus
-            if getattr(employee, field_name) is not None
+            if getattr(employee, fk_attnames.get(field_name, field_name)) is not None
         )
         if completed_field_count < 15:
             # Create a dictionary with employee information and pending field count
